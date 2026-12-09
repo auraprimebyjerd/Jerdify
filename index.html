@@ -700,31 +700,3 @@ render();
 </script>
 </body>
 </html>
-render();
-
-// ============================================================
-// SAMDIGI CATALOG SYNC HOOK
-// ============================================================
-const SYNC_BRIDGE_URL = "http://127.0.0.1:5050/api/products";
-
-async function syncSamdigiProducts() {
-  try {
-    const res = await fetch(SYNC_BRIDGE_URL);
-    if (!res.ok) return;
-    const externalItems = await res.json();
-
-    if (Array.isArray(externalItems) && externalItems.length > 0) {
-      externalItems.forEach(item => {
-        if (!P.some(existing => existing[0].toLowerCase() === item[0].toLowerCase())) {
-          P.push(item);
-        }
-      });
-      render();
-      toast(`Synced ${externalItems.length} new product(s)!`);
-    }
-  } catch (e) {
-    console.log("Samdigi bridge offline; showing native Jerdify catalog.");
-  }
-}
-
-syncSamdigiProducts();
