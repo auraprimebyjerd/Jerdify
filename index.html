@@ -328,7 +328,7 @@ GET  /v1/orders/{id}</code><a class="btn" target="_blank" rel="noopener" href="h
 // 1. CONFIGURATION & LIVE PAYSTACK KEY
 // ============================================================
 const WA="233531816129";
-const PAYSTACK_PUBLIC_KEY = "pk_live_ba9319d201416373bff28437fedcd41ec942b405";
+const PAYSTACK_PUBLIC_KEY = "pk_live_ba9319d201416373bff28437fedcd41ec942b404";
 
 // ============================================================
 // 2. INVENTORY VAULT (ACCOUNTS & SESSION COOKIES)
@@ -696,7 +696,7 @@ $("#avf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;i
 render();
 
 // ============================================================
-// 6. SAMDIGI CATALOG SYNC HOOK
+// 6. SAMDIGI CATALOG SYNC HOOK (FULL PAGINATED MERGE)
 // ============================================================
 const SYNC_BRIDGE_URL = "http://127.0.0.1:5050/api/products";
 
@@ -708,12 +708,20 @@ async function syncSamdigiProducts() {
 
     if (Array.isArray(externalItems) && externalItems.length > 0) {
       externalItems.forEach(item => {
-        if (!P.some(existing => existing[0].toLowerCase() === item[0].toLowerCase())) {
+        const match = P.find(existing => existing[0].toLowerCase() === item[0].toLowerCase());
+        if (match) {
+          item[7].forEach(plan => {
+            if (!match[7].some(ep => ep[0] === plan[0] && ep[2] === plan[2])) {
+              match[7].push(plan);
+            }
+          });
+        } else {
           P.push(item);
         }
       });
+      pp = 24;
       render();
-      toast(`Synced ${externalItems.length} new product(s)!`);
+      toast(`All ${externalItems.length} Samdigi products loaded!`);
     }
   } catch (e) {
     console.log("Samdigi bridge offline; showing native Jerdify catalog.");
